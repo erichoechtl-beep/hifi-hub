@@ -17,7 +17,9 @@
     --line: #232220;
     --signal: #ff5a1f;       /* Signal-Orange */
     --rgb: 236, 233, 226;    /* Akzent, wird aus dem Cover berechnet */
-    --art: min(80vw, 43vh);
+    --rgb2: 120, 116, 108;   /* zweite Farbe aus dem Cover */
+    --art: min(76vw, 40vh);  /* Plattenspieler und Cover */
+    --s: min(calc((100vw - 32px) / 1.45), 35vh);  /* Plattenhuelle */
     --mono: "Roboto Mono", "Droid Sans Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -59,46 +61,89 @@
     display: grid; place-items: center; color: var(--signal);
   }
 
-  /* ---------- Cover / Plattenspieler ---------- */
-  #art { position: relative; width: var(--art); height: var(--art); }
+  /* ---------- Farbschleier im Hintergrund ---------- */
+  #aura {
+    position: fixed; inset: -20%; pointer-events: none;
+    background:
+      radial-gradient(38% 28% at 24% 32%, rgba(var(--rgb), .22), transparent 100%),
+      radial-gradient(42% 32% at 78% 66%, rgba(var(--rgb2), .2), transparent 100%);
+    animation: aura 36s ease-in-out infinite alternate; animation-play-state: paused;
+    transition: opacity 2s;
+  }
+  body.playing #aura { animation-play-state: running; }
+  body.idle #aura { opacity: .45; }
+  @keyframes aura {
+    from { transform: translate(-6%, -4%) rotate(-8deg); }
+    to   { transform: translate(6%, 5%) rotate(10deg); }
+  }
+
+  /* ---------- Huelle, Platte, Plattenspieler ---------- */
+  #art { position: relative; width: 100%; height: var(--art); cursor: pointer; }
+  .jacket, .record, .deckbox, .glow {
+    position: absolute; left: 50%; top: 50%;
+    transition: transform .75s cubic-bezier(.3,.7,.2,1), width .6s, height .6s, opacity .5s;
+  }
   .glow {
-    position: absolute; inset: -18%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(var(--rgb), .55), rgba(var(--rgb), .18) 62%, rgba(var(--rgb), 0));
-    transition: opacity 1.2s;
+    width: calc(var(--art) * 1.3); height: calc(var(--art) * 1.3); transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(var(--rgb), .46), rgba(var(--rgb), .14) 64%, rgba(var(--rgb), 0));
   }
   #art:not(.playing) .glow { opacity: .4; }
-  .sleeve, .vinyl { position: absolute; inset: 0; transition: opacity .5s, transform .5s; }
-  .sleeve {
-    border-radius: 6px; overflow: hidden; background: #0b0b0a;
-    box-shadow: 0 0 34px 2px rgba(var(--rgb), .32), 0 18px 40px rgba(0,0,0,.7);
-  }
-  .sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .35s; }
-  .sleeve img:not([src]), .label img:not([src]) { visibility: hidden; }
-  .vinyl { opacity: 0; transform: scale(.94); }
-  .vinyl-mode .vinyl { opacity: 1; transform: none; }
-  .vinyl-mode .sleeve { opacity: 0; transform: scale(.94); }
-  .disc, .sheen { position: absolute; inset: 3%; border-radius: 50%; }
+
+  .record { z-index: 1; width: var(--art); height: var(--art); transform: translate(-50%, -50%); }
+  .disc, .sheen { position: absolute; inset: 2%; border-radius: 50%; }
   .disc {
     background:
-      radial-gradient(circle, transparent 0 34%, #1c1b19 34.3% 35%, transparent 35.3%),
-      repeating-radial-gradient(circle, #0d0d0c 0 2px, #171715 2px 3px);
-    box-shadow: 0 0 34px 2px rgba(var(--rgb), .28), inset 0 0 0 1px #2a2926;
-    animation: spin 2.4s linear infinite; animation-play-state: paused;
+      radial-gradient(circle, transparent 0 60%, rgba(255,255,255,.07) 60.4%, transparent 61% 80%, rgba(255,255,255,.07) 80.4%, transparent 81%),
+      repeating-radial-gradient(circle, #0d0d0c 0 2px, #181816 2px 3px);
+    box-shadow: inset 0 0 0 1px #34322e, 0 6px 26px rgba(0,0,0,.8);
+    animation: spin 1.8s linear infinite; animation-play-state: paused;  /* 33 1/3 U/min */
   }
-  .vinyl-mode.playing .disc { animation-play-state: running; }
+  #art.playing:not(.view-cover) .disc { animation-play-state: running; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .sheen {
-    background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.09) 13%, transparent 19% 58%, rgba(255,255,255,.07) 63%, transparent 69%);
+    background: conic-gradient(from 20deg, transparent 0 7%, rgba(255,255,255,.13) 13%, transparent 20% 57%, rgba(255,255,255,.1) 63%, transparent 70%);
+    -webkit-mask: radial-gradient(closest-side, transparent 45%, #000 46%);
   }
-  .label { position: absolute; inset: 31%; border-radius: 50%; overflow: hidden; background: rgb(var(--rgb)); }
-  .label img { width: 100%; height: 100%; object-fit: cover; }
+  .label { position: absolute; inset: 28%; border-radius: 50%; overflow: hidden; background: rgb(var(--rgb)); transition: background .8s; }
+  .label img { position: absolute; left: 19%; top: 19%; width: 62%; height: 62%; border-radius: 50%; object-fit: cover; }
+  .label svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #0a0a09; }
+  .label text { font: 700 7px Roboto, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
   .label::after {
     content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px;
     border-radius: 50%; background: #000; box-shadow: 0 0 0 2px #bdbab3;
   }
-  .arm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+  .jacket {
+    z-index: 2; width: var(--art); height: var(--art); transform: translate(-50%, -50%);
+    border-radius: 3px; overflow: hidden; background: #11110f;
+    box-shadow: 0 0 34px 2px rgba(var(--rgb), .26), 0 18px 40px rgba(0,0,0,.7);
+  }
+  .jacket img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .35s; }
+  .jacket img:not([src]), .label img:not([src]) { visibility: hidden; }
+  .jacket::after {  /* Karton: Ringabdruck, Glanz, Ruecken links, Oeffnung rechts */
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background:
+      radial-gradient(circle closest-side, transparent 88%, rgba(255,255,255,.05) 92%, transparent 96%),
+      linear-gradient(118deg, rgba(255,255,255,.16), transparent 32% 68%, rgba(0,0,0,.22)),
+      linear-gradient(90deg, rgba(0,0,0,.55) 0 1.5%, rgba(255,255,255,.2) 2.2%, transparent 3.5%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset -14px 0 16px -12px rgba(0,0,0,.9);
+  }
+
+  .deckbox { z-index: 3; width: var(--art); height: var(--art); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+  .arm { width: 100%; height: 100%; overflow: visible; }
   .arm g { transform-origin: 91px 9px; transform: rotate(-24deg); transition: transform .9s ease; }
-  .vinyl-mode.playing .arm g { transform: rotate(0deg); }
+
+  /* Ansicht 1: Platte kommt aus der Huelle */
+  .view-sleeve .jacket { width: var(--s); height: var(--s); transform: translate(-50%, -50%) translateX(calc(var(--s) * -.22)); }
+  .view-sleeve .record { width: calc(var(--s) * .97); height: calc(var(--s) * .97); transform: translate(-50%, -50%) translateX(calc(var(--s) * .04)); }
+  .view-sleeve.playing .record { transform: translate(-50%, -50%) translateX(calc(var(--s) * .235)); }
+  .view-sleeve.tuck .record { transform: translate(-50%, -50%) translateX(calc(var(--s) * -.22)); transition-duration: .45s; }
+  /* Ansicht 2: Plattenspieler */
+  .view-turntable .jacket { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+  .view-turntable .deckbox { opacity: 1; }
+  .view-turntable.playing .arm g { transform: rotate(0deg); }
+  /* Ansicht 3: nur Cover */
+  .view-cover .record { opacity: 0; }
 
   /* ---------- Titel & Fortschritt ---------- */
   .meta { text-align: center; min-width: 0; }
@@ -110,14 +155,24 @@
     margin-top: 3px; font-size: 14px; color: var(--dim);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .seek { position: relative; height: 30px; touch-action: none; cursor: pointer; }
-  .bar { position: absolute; left: 0; right: 0; top: 13.5px; height: 3px; background: var(--line); border-radius: 2px; }
-  #fill { height: 100%; width: 0; background: rgb(var(--rgb)); border-radius: 2px; }
-  #knob {
-    position: absolute; top: 9px; left: 0; width: 12px; height: 12px; margin-left: -6px;
-    border-radius: 50%; background: var(--ink);
-  }
+  .seek { display: flex; align-items: center; justify-content: space-between; height: 32px; touch-action: none; cursor: pointer; }
+  .seek i { width: 3px; border-radius: 2px; background: #2b2a27; transition: background .2s; pointer-events: none; }
+  .seek i.on { background: rgb(var(--rgb)); }
+  .seek i.head { background: var(--ink); }
   .times { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--dim); }
+
+  #album {
+    margin-bottom: 2px; font: 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 13px;
+  }
+  .badges { display: flex; justify-content: center; gap: 8px; margin-top: 8px; min-height: 24px; }
+  .badge {
+    display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border-radius: 12px;
+    border: 1px solid #2c2b28; color: var(--dim);
+    font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+  }
+  .badge.on { color: rgb(var(--rgb)); border-color: rgb(var(--rgb)); }
+  .badge.smart { color: #000; border-color: transparent; background: linear-gradient(100deg, rgb(var(--rgb)), #fff 55%, rgb(var(--rgb))); }
 
   /* ---------- Tasten ---------- */
   .transport { display: flex; align-items: center; justify-content: center; gap: 28px; }
@@ -137,6 +192,8 @@
   .small.toggle.active::after {
     content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor;
   }
+  .small.smart .spark { display: block; }
+  .spark { display: none; position: absolute; top: 5px; right: 4px; }
   .small.one::before { content: "1"; position: absolute; top: 4px; right: 5px; font: 10px var(--mono); }
   .volume { display: flex; align-items: center; gap: 4px; flex: 1; justify-content: center; min-width: 0; }
   .volume .small { border: 1px solid var(--line); font-size: 24px; font-weight: 300; }
@@ -152,15 +209,16 @@
 
   /* ---------- Querformat ---------- */
   @media (orientation: landscape) {
-    :root { --art: min(70vh, 42vw); }
+    :root { --art: min(66vh, 40vw); --s: min(58vh, 30vw); }
     #app {
       padding: 6px 26px 14px; column-gap: 34px;
-      grid-template-columns: var(--art) 1fr;
+      grid-template-columns: calc(var(--s) * 1.45) 1fr;
       grid-template-rows: auto 1fr;
       grid-template-areas: "head head" "deck panel";
     }
     #panel { justify-content: center; }
     .meta { text-align: left; }
+    .badges { justify-content: flex-start; }
     .key { width: 60px; height: 60px; }
     .key.play { width: 76px; height: 76px; }
   }
@@ -212,6 +270,8 @@
 </head>
 <body>
 
+<div id="aura"></div>
+
 <main id="app">
   <header>
     <button id="deviceBtn" class="chip"><span class="led"></span><span id="deviceName">Kein Gerät</span></button>
@@ -222,12 +282,20 @@
   </header>
 
   <section id="deck">
-    <div id="art" aria-label="Cover, antippen für Plattenspieler-Ansicht">
+    <div id="art" class="view-sleeve" aria-label="Schallplatte, antippen wechselt die Ansicht">
       <div class="glow"></div>
-      <div class="sleeve"><img id="cover" alt=""></div>
-      <div class="vinyl">
-        <div class="disc"><div class="label"><img id="labelImg" alt=""></div></div>
+      <div class="record">
+        <div class="disc"><div class="label">
+          <img id="labelImg" alt="">
+          <svg viewBox="0 0 100 100">
+            <defs><path id="ring" d="M50 50 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs>
+            <text><textPath id="ringText" href="#ring">Hi-Fi Hub · 33⅓</textPath></text>
+          </svg>
+        </div></div>
         <div class="sheen"></div>
+      </div>
+      <div class="jacket"><img id="cover" alt=""></div>
+      <div class="deckbox">
         <svg class="arm" viewBox="0 0 100 100">
           <g>
             <path d="M91 9 L90 52 L80 71" fill="none" stroke="#bdbab3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -242,11 +310,16 @@
 
   <section id="panel">
     <div class="meta">
+      <p id="album"></p>
       <h1 id="title">Nichts läuft</h1>
       <p id="artist">Drücke Play</p>
+      <div class="badges">
+        <span class="badge" id="shuffleBadge" hidden></span>
+        <span class="badge on" id="repeatBadge" hidden></span>
+      </div>
     </div>
     <div>
-      <div class="seek" id="seek"><div class="bar"><div id="fill"></div></div><div id="knob"></div></div>
+      <div class="seek" id="seek"></div>
       <div class="times"><span id="tPos">0:00</span><span id="tDur">0:00</span></div>
     </div>
     <div class="transport">
@@ -255,7 +328,7 @@
       <button class="key" id="nextBtn" aria-label="Vor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
     <div class="aux">
-      <button class="small toggle" id="shuffleBtn" aria-label="Zufallswiedergabe"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2H20v-5.4l-2 2z"/></svg></button>
+      <button class="small toggle" id="shuffleBtn" aria-label="Zufallswiedergabe"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2H20v-5.4l-2 2z"/></svg><svg class="spark" width="11" height="11" viewBox="0 0 24 24"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg></button>
       <div class="volume" id="volume">
         <button class="small" id="volDown" aria-label="Leiser">−</button>
         <div id="meter"></div>
@@ -285,7 +358,7 @@
     <div id="devices"></div>
     <a class="row" id="openSpotify" href="spotify:">Spotify-App öffnen <small>weckt dieses Handy auf</small></a>
     <h2>Optionen</h2>
-    <button class="row" data-opt="vinyl">Plattenspieler-Ansicht <span class="state"></span></button>
+    <button class="row" id="viewBtn">Ansicht <span class="state"></span></button>
     <button class="row" data-opt="awake">Bildschirm wach halten <span class="state"></span></button>
     <button class="row" data-opt="pauseOnOff">Beim Ausschalten pausieren <span class="state"></span></button>
     <button class="row" id="logoutBtn">Abmelden</button>
@@ -336,7 +409,9 @@ const store = {
   set(k, v) { try { localStorage.setItem('hub.' + k, JSON.stringify(v)); } catch (e) {} },
   del(k)    { try { localStorage.removeItem('hub.' + k); } catch (e) {} }
 };
-const opts = Object.assign({ vinyl: false, awake: true, pauseOnOff: true }, store.get('opts', {}));
+const opts = Object.assign({ view: 'sleeve', awake: true, pauseOnOff: true }, store.get('opts', {}));
+const VIEWS = { sleeve: 'Platte aus der Hülle', turntable: 'Plattenspieler', cover: 'Nur Cover' };
+if (!VIEWS[opts.view]) opts.view = 'sleeve';
 
 /* ================================ Login (PKCE) ================================ */
 class AuthError extends Error {}
@@ -439,11 +514,14 @@ const spotify = {
       title: it ? it.name : (s.currently_playing_type === 'ad' ? 'Werbung' : ''),
       artist: it ? (it.artists ? it.artists.map(a => a.name).join(', ') : (it.show ? it.show.name : '')) : '',
       cover: images.length ? images[0].url : '',
+      album: it ? ((it.album && it.album.name) || (it.show && it.show.name) || '') : '',
+      year: it ? String((it.album && it.album.release_date) || it.release_date || '').slice(0, 4) : '',
       duration: it ? it.duration_ms : 0,
       position: s.progress_ms || 0,
       playing: !!s.is_playing,
       device: s.device,
       shuffle: !!s.shuffle_state,
+      smart: s.smart_shuffle === true,   // undokumentiertes Feld, nur lesbar
       repeat: s.repeat_state || 'off'
     };
   },
@@ -472,19 +550,19 @@ function demoBackend() {
     return c.toDataURL('image/png');
   };
   const tracks = [
-    { title: 'Orange Hour', artist: 'Die Kupferkabel', cover: art('#1b1030', '#ff6a2a', 0), duration: 214000 },
-    { title: 'Tiefenrauschen', artist: 'Mira Voss Quartett', cover: art('#06343a', '#35d0ba', 1), duration: 187000 },
-    { title: 'Letzte Bahn nach Norden', artist: 'Fernlicht', cover: art('#2a0a12', '#f2386a', 2), duration: 248000 }
+    { title: 'Orange Hour', album: 'Abendrot', year: '2024', artist: 'Die Kupferkabel', cover: art('#1b1030', '#ff6a2a', 0), duration: 214000 },
+    { title: 'Tiefenrauschen', album: 'Unterwasser', year: '2022', artist: 'Mira Voss Quartett', cover: art('#06343a', '#35d0ba', 1), duration: 187000 },
+    { title: 'Letzte Bahn nach Norden', album: 'Nachtlinien', year: '2025', artist: 'Fernlicht', cover: art('#2a0a12', '#f2386a', 2), duration: 248000 }
   ];
   const device = { id: 'demo', name: 'Demo · Note 5', type: 'Smartphone', is_active: true, supports_volume: true, volume_percent: 56 };
-  let i = 0, playing = true, pos = 61000, at = Date.now(), shuffle = false, repeat = 'off';
+  let i = 0, playing = true, pos = 61000, at = Date.now(), shuffle = true, smart = true, repeat = 'off';
   const now = () => playing ? pos + (Date.now() - at) : pos;
   const set = p => { pos = p; at = Date.now(); };
   const go = d => { i = (i + d + tracks.length) % tracks.length; set(0); playing = true; };
   return {
     async state() {
       if (now() >= tracks[i].duration) go(1);
-      return Object.assign({ id: 'demo:' + i, position: now(), playing, device, shuffle, repeat }, tracks[i]);
+      return Object.assign({ id: 'demo:' + i, position: now(), playing, device, shuffle, smart, repeat }, tracks[i]);
     },
     async devices()  { return [device, { id: 'demo2', name: 'Wohnzimmer-Box', type: 'Speaker', is_active: false }]; },
     async play()     { set(now()); playing = true; },
@@ -493,7 +571,7 @@ function demoBackend() {
     async previous() { go(-1); },
     async seek(ms)   { set(ms); },
     async volume(v)  { device.volume_percent = v; },
-    async shuffle(v) { shuffle = v; },
+    async shuffle(v, id, s) { shuffle = v; smart = !!s; },
     async repeat(v)  { repeat = v; },
     async transfer() {}
   };
@@ -511,6 +589,7 @@ let commandNo = 0;            // verwirft Antworten, die vor einem Befehl angefr
 let pollTimer = 0, polling = false, pollAgain = false;
 let seeking = null;
 let shownCover = null;
+let shownWave = null;
 let wakeLock = null;
 
 const position = () => {
@@ -529,27 +608,32 @@ function toast(msg) {
 }
 
 /* ---------- Cover und Akzentfarbe ---------- */
-function setCover(url) {
-  if (url === shownCover) return;
-  shownCover = url;
-  const cover = $('cover');
-  if (!url) { cover.removeAttribute('src'); $('labelImg').removeAttribute('src'); accent(null); return; }
-  cover.style.opacity = .25;
+function setCover(url, id) {
+  const key = url + '|' + id;
+  if (key === shownCover) return;
+  shownCover = key;
+  const art = $('art'), cover = $('cover'), label = $('labelImg');
+  art.classList.add('tuck');
+  const started = performance.now();
+  const show = img => setTimeout(() => {
+    if (key !== shownCover) return;
+    if (url) { cover.src = url; label.src = url; }
+    else { cover.removeAttribute('src'); label.removeAttribute('src'); }
+    accent(img);
+    art.classList.remove('tuck');
+  }, Math.max(0, 480 - (performance.now() - started)));
+  if (!url) return show(null);
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    if (url !== shownCover) return;
-    cover.src = url; $('labelImg').src = url; cover.style.opacity = 1;
-    accent(img);
-  };
-  img.onerror = () => { if (url === shownCover) { cover.src = url; $('labelImg').src = url; cover.style.opacity = 1; accent(null); } };
-  cover.crossOrigin = $('labelImg').crossOrigin = 'anonymous';
+  img.onload = () => show(img);
+  img.onerror = () => show(null);
+  cover.crossOrigin = label.crossOrigin = 'anonymous';
   img.src = url;
 }
 
-/* Kraeftigste Farbe des Covers finden und fuer OLED aufhellen */
+/* Die zwei kraeftigsten Farben des Covers finden und fuer OLED aufhellen */
 function accent(img) {
-  let rgb = [236, 233, 226];
+  let rgb = [236, 233, 226], rgb2 = [120, 116, 108];
   if (img) {
     try {
       const n = 32, c = document.createElement('canvas');
@@ -557,7 +641,7 @@ function accent(img) {
       const g = c.getContext('2d');
       g.drawImage(img, 0, 0, n, n);
       const d = g.getImageData(0, 0, n, n).data;
-      const buckets = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+      const buckets = Array.from({ length: 12 }, (_, hue) => ({ hue, w: 0, r: 0, g: 0, b: 0 }));
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i], gr = d[i + 1], b = d[i + 2];
         const max = Math.max(r, gr, b), diff = max - Math.min(r, gr, b);
@@ -567,15 +651,22 @@ function accent(img) {
         const w = (diff / max) * (max / 255);
         k.w += w; k.r += r * w; k.g += gr * w; k.b += b * w;
       }
-      const best = buckets.reduce((a, b) => (b.w > a.w ? b : a));
+      const light = k => {
+        const col = [k.r / k.w, k.g / k.w, k.b / k.w];
+        const lift = Math.max(1, 225 / Math.max(...col));
+        return col.map(v => Math.round(Math.min(255, v * lift)));
+      };
+      const sorted = buckets.slice().sort((a, b) => b.w - a.w);
+      const best = sorted[0];
       if (best.w > 4) {
-        const col = [best.r / best.w, best.g / best.w, best.b / best.w];
-        const lift = 225 / Math.max(...col);
-        rgb = col.map(v => Math.round(Math.min(255, v * Math.max(1, lift))));
+        rgb = rgb2 = light(best);
+        const other = sorted.find(k => k.w > 3 && Math.min(Math.abs(k.hue - best.hue), 12 - Math.abs(k.hue - best.hue)) >= 3);
+        if (other) rgb2 = light(other);
       }
     } catch (e) { /* Bild ohne CORS-Freigabe: neutrales Licht */ }
   }
   document.documentElement.style.setProperty('--rgb', rgb.join(', '));
+  document.documentElement.style.setProperty('--rgb2', rgb2.join(', '));
 }
 
 /* ---------- Darstellung ---------- */
@@ -587,12 +678,17 @@ function render() {
   $('deviceName').textContent = p ? p.device.name : 'Kein Gerät';
   $('deviceBtn').classList.toggle('online', !!p);
   $('art').classList.toggle('playing', playing);
-  $('art').classList.toggle('vinyl-mode', opts.vinyl);
+  document.body.classList.toggle('playing', playing);
+  Object.keys(VIEWS).forEach(v => $('art').classList.toggle('view-' + v, opts.view === v));
+  $('album').textContent = p && p.album ? p.album + (p.year ? ' · ' + p.year : '') : '';
+  const ring = p && p.title ? p.title + ' · ' + p.artist : 'Hi-Fi Hub · 33⅓';
+  $('ringText').textContent = ring.length > 40 ? ring.slice(0, 39) + '…' : ring;
+  renderBadges(p);
+  buildWave(p ? p.id : '');
   $('playIcon').setAttribute('d', playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
-  $('shuffleBtn').classList.toggle('active', !!(p && p.shuffle));
   $('repeatBtn').classList.toggle('active', !!(p && p.repeat !== 'off'));
   $('repeatBtn').classList.toggle('one', !!(p && p.repeat === 'track'));
-  if (p || shownCover) setCover(p ? p.cover : '');
+  if (p || shownCover) setCover(p ? p.cover : '', p ? p.id : '');
 
   const vol = p && p.device.volume_percent != null ? p.device.volume_percent : 0;
   const lit = Math.round(vol / 100 * $('meter').children.length);
@@ -601,12 +697,42 @@ function render() {
   renderProgress();
 }
 
+/* Shuffle-Anzeige: aus / normal / Smart Shuffle */
+function renderBadges(p) {
+  const badge = $('shuffleBadge');
+  badge.hidden = !p;
+  const smart = !!(p && p.smart), shuffle = !!(p && p.shuffle);
+  badge.textContent = smart ? '✦ Smart Shuffle' : shuffle ? '⇄ Shuffle' : 'Shuffle aus';
+  badge.classList.toggle('smart', smart);
+  badge.classList.toggle('on', !smart && shuffle);
+  $('shuffleBtn').classList.toggle('active', smart || shuffle);
+  $('shuffleBtn').classList.toggle('smart', smart);
+  const rep = $('repeatBadge');
+  rep.hidden = !p || p.repeat === 'off';
+  rep.textContent = p && p.repeat === 'track' ? '↻ Titel' : '↻ Alle';
+}
+
+/* Schmuck-Wellenform: je Titel ein eigenes Muster (nicht die echte Tonspur) */
+const BARS = 48;
+function buildWave(id) {
+  if (id === shownWave) return;
+  shownWave = id;
+  let seed = 2166136261;
+  for (const ch of id || 'hifi') seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  const random = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822507) ^ 1; return (seed >>> 0) / 4294967296; };
+  const bars = $('seek').children;
+  let level = .5;
+  for (let i = 0; i < BARS; i++) {
+    level = level * .45 + random() * .55;
+    bars[i].style.height = Math.round(6 + level * 24) + 'px';
+  }
+}
+
 function renderProgress() {
   const dur = player ? player.duration : 0;
   const pos = seeking !== null ? seeking * dur : position();
-  const pct = dur ? (pos / dur * 100) + '%' : '0%';
-  $('fill').style.width = pct;
-  $('knob').style.left = pct;
+  const head = dur ? Math.min(BARS - 1, Math.floor(pos / dur * BARS)) : -1;
+  [...$('seek').children].forEach((bar, i) => { bar.classList.toggle('on', i < head); bar.classList.toggle('head', i === head); });
   $('tPos').textContent = fmt(pos);
   $('tDur').textContent = fmt(dur);
 }
@@ -812,6 +938,7 @@ function tick() {
 
 /* ---------- Geraete & Optionen ---------- */
 function renderOptions() {
+  $('viewBtn').querySelector('.state').textContent = VIEWS[opts.view];
   document.querySelectorAll('[data-opt]').forEach(b => { b.querySelector('.state').textContent = opts[b.dataset.opt] ? 'An' : 'Aus'; });
 }
 function deviceRow(label, sub, current) {
@@ -866,6 +993,7 @@ function showSetup(message) {
 }
 
 /* ---------- Ereignisse ---------- */
+for (let i = 0; i < BARS; i++) $('seek').append(document.createElement('i'));
 for (let i = 1; i <= 12; i++) {
   const bar = document.createElement('i');
   bar.style.height = (5 + i) + 'px';
@@ -878,7 +1006,14 @@ $('volDown').onclick = () => changeVolume(-CONFIG.volumeStep);
 $('volUp').onclick = () => changeVolume(CONFIG.volumeStep);
 $('shuffleBtn').onclick = () => {
   if (!player) return;
-  const on = !player.shuffle, id = player.device.id;
+  const id = player.device.id;
+  if (DEMO) {  // Demo zeigt alle drei Zustaende: Smart -> aus -> Shuffle -> Smart
+    const [on, smart] = player.smart ? [false, false] : player.shuffle ? [true, true] : [true, false];
+    return command(p => { p.shuffle = on; p.smart = smart; }, () => backend.shuffle(on, id, smart));
+  }
+  // Die Web API kann Smart Shuffle weder ein- noch ausschalten
+  if (player.smart) return toast('Smart Shuffle stellst du in der Spotify-App um.');
+  const on = !player.shuffle;
   command(p => { p.shuffle = on; }, () => backend.shuffle(on, id));
 };
 $('repeatBtn').onclick = () => {
@@ -886,7 +1021,14 @@ $('repeatBtn').onclick = () => {
   const next = { off: 'context', context: 'track', track: 'off' }[player.repeat], id = player.device.id;
   command(p => { p.repeat = next; }, () => backend.repeat(next, id));
 };
-$('art').onclick = () => { opts.vinyl = !opts.vinyl; store.set('opts', opts); render(); };
+function nextView() {
+  const names = Object.keys(VIEWS);
+  opts.view = names[(names.indexOf(opts.view) + 1) % names.length];
+  store.set('opts', opts);
+  render();
+}
+$('art').onclick = nextView;
+$('viewBtn').onclick = () => { nextView(); renderOptions(); };
 
 const seekFraction = e => {
   const r = $('seek').getBoundingClientRect();
