@@ -172,7 +172,6 @@
     font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
   }
   .badge.on { color: rgb(var(--rgb)); border-color: rgb(var(--rgb)); }
-  .badge.smart { color: #000; border-color: transparent; background: linear-gradient(100deg, rgb(var(--rgb)), #fff 55%, rgb(var(--rgb))); }
 
   /* ---------- Tasten ---------- */
   .transport { display: flex; align-items: center; justify-content: center; gap: 28px; }
@@ -697,14 +696,13 @@ function render() {
   renderProgress();
 }
 
-/* Shuffle-Anzeige: aus / normal / Smart Shuffle */
+/* Shuffle-Anzeige: Schild fuer aus / normal, Stern an der Taste fuer Smart Shuffle */
 function renderBadges(p) {
   const badge = $('shuffleBadge');
-  badge.hidden = !p;
+  badge.hidden = !p || !!p.smart;   // Smart Shuffle zeigt nur das Symbol mit Stern an der Taste
   const smart = !!(p && p.smart), shuffle = !!(p && p.shuffle);
-  badge.textContent = smart ? '✦ Smart Shuffle' : shuffle ? '⇄ Shuffle' : 'Shuffle aus';
-  badge.classList.toggle('smart', smart);
-  badge.classList.toggle('on', !smart && shuffle);
+  badge.textContent = shuffle ? '⇄ Shuffle' : 'Shuffle aus';
+  badge.classList.toggle('on', shuffle);
   $('shuffleBtn').classList.toggle('active', smart || shuffle);
   $('shuffleBtn').classList.toggle('smart', smart);
   const rep = $('repeatBadge');
